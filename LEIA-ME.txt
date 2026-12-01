@@ -1,0 +1,40 @@
+MEU CONTROLE — APP WEB INSTALÁVEL
+
+Esta pasta contém o app pronto para ser servido como PWA:
+- index.html: tela e cálculos
+- manifest.webmanifest: nome, ícone e modo de abertura
+- sw.js: cache para reabrir o app sem conexão depois da primeira visita
+- icons/: ícones do app
+
+TESTAR NO COMPUTADOR
+1. Extraia a pasta do arquivo ZIP.
+2. Abra a pasta no VS Code.
+3. Use uma extensão de servidor local, como Live Server, e abra o index.html.
+   O endereço deve começar com http://localhost.
+
+PUBLICAR PARA INSTALAR NO CELULAR
+O app precisa ser servido por HTTPS ou localhost para o navegador aceitar o
+service worker. Para instalar no celular, publique todos os arquivos desta
+pasta juntos em um site HTTPS. Não envie só o index.html: mantenha também o
+manifest, o service worker e a pasta icons.
+
+Exemplo com GitHub Pages:
+1. Crie um repositório e envie os arquivos desta pasta para a raiz dele.
+2. Em Settings > Pages, escolha publicar a branch main e a pasta /(root).
+3. Abra o endereço do site no celular.
+
+Instalar:
+- Android com Chrome: abra o site, toque em ⋮ e escolha Instalar app ou
+  Instalar e criar atalho.
+- iPhone com Safari: abra o site, toque em Compartilhar > Adicionar à Tela de
+  Início. Se aparecer a opção, ative Abrir como App Web e toque em Adicionar.
+- Computador: use o botão Instalar app quando aparecer, ou a opção de instalação
+  no menu do navegador.
+
+DADOS E PRIVACIDADE
+Os meses começam vazios para não publicar valores pessoais no código. Os dados
+preenchidos são guardados no armazenamento local deste navegador; não são
+enviados a um servidor nem sincronizados entre aparelhos.
+
+O GitHub Pages publica sites acessíveis pela internet. Se usar outro serviço,
+verifique também quem poderá acessar o site.

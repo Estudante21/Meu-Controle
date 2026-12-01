@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de ganhos e gastos — 12 meses</title>
+  <meta name="theme-color" content="#17365d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Meu Controle">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #17365d;
+      --navy-soft: #e7eff7;
+      --ink: #233246;
+      --muted: #617185;
+      --line: #d9e1e9;
+      --paper: #ffffff;
+      --page: #f3f6fa;
+      --input: #fff5d7;
+      --negative: #9c2634;
+      --negative-bg: #fdebed;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--page);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    header { margin-bottom: 20px; }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    }
+
+    .install-button {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: var(--navy);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .install-button:hover { background: #244c78; }
+    .install-button[hidden] { display: none; }
+
+    .intro {
+      margin: 0;
+      max-width: 900px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .help {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin: 16px 0;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .help strong { color: var(--ink); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: 0 8px 24px rgb(24 48 78 / 7%);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1380px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    th:first-child, td.month { text-align: left; }
+    td.month { font-weight: 600; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+
+    input, select {
+      width: 100%;
+      min-width: 74px;
+      padding: 7px 8px;
+      border: 1px solid #d9c98f;
+      border-radius: 6px;
+      background: var(--input);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input[type="number"] { text-align: right; }
+    input:focus, select:focus { outline: 2px solid #7aa4d0; outline-offset: 1px; }
+    .daily { min-width: 150px; }
+    .week { min-width: 96px; }
+    .status { min-width: 105px; }
+    .calculated { font-variant-numeric: tabular-nums; }
+    .negative { color: var(--negative); font-weight: 700; }
+
+    tfoot td {
+      position: sticky;
+      bottom: 0;
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-weight: 700;
+      border-top: 2px solid #8eaac7;
+      border-bottom: 0;
+    }
+
+    .footnote {
+      margin: 13px 2px 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 16px 10px; }
+      .help { display: grid; gap: 8px; }
+      .title-row { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="title-row">
+        <h1>Controle de ganhos e gastos — 12 meses</h1>
+        <button id="install-button" class="install-button" type="button" hidden>Instalar app</button>
+      </div>
+      <p class="intro">Preencha o status do mês e os valores recebidos nas quatro semanas. Os cálculos e o total do ano atualizam automaticamente.</p>
+    </header>
+
+    <section class="help" aria-label="Como usar">
+      <span><strong>Ganho Total:</strong> soma das Semanas 1–4.</span>
+      <span><strong>Dízimo:</strong> 10% do ganho mensal.</span>
+      <span><strong>Internet:</strong> R$ 40 quando o mês estiver marcado.</span>
+      <span>Preencha corte e recarga nos meses em que pagar.</span>
+    </section>
+
+    <div class="table-wrap">
+      <table aria-label="Ganhos e gastos mensais">
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Trabalhou?</th>
+            <th>Valor do dia</th>
+            <th>Valor Sem 1</th>
+            <th>Valor Sem 2</th>
+            <th>Valor Sem 3</th>
+            <th>Valor Sem 4</th>
+            <th>Ganho Total</th>
+            <th>Dízimo 10%</th>
+            <th>Internet</th>
+            <th>Corte</th>
+            <th>Recarga</th>
+            <th>Gasto Total</th>
+            <th>Sobra</th>
+          </tr>
+        </thead>
+        <tbody id="month-rows"></tbody>
+        <tfoot>
+          <tr id="annual-total">
+            <td class="month">TOTAL ANO</td>
+            <td></td><td></td><td></td><td></td><td></td><td></td>
+            <td class="calculated" data-total="gain"></td>
+            <td class="calculated" data-total="tithe"></td>
+            <td class="calculated" data-total="internet"></td>
+            <td class="calculated" data-total="haircut"></td>
+            <td class="calculated" data-total="recharge"></td>
+            <td class="calculated" data-total="expenses"></td>
+            <td class="calculated" data-total="leftover"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p class="footnote">Os meses sem status ficam fora do total acumulado. Corte e recarga são preenchidos manualmente a cada 2 e 3 meses. Os dados ficam salvos neste navegador.</p>
+  </main>
+
+  <script>
+    const months = [
+      "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+      "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    ];
+    const storageKey = "controle-ganhos-gastos-12-meses-v1";
+    const currency = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+
+    function emptyEntry(month) {
+      return {
+        month,
+        worked: "",
+        daily: "",
+        weeks: ["", "", "", ""],
+        haircut: "",
+        recharge: ""
+      };
+    }
+
+    function initialEntries() {
+      return months.map(emptyEntry);
+    }
+
+    function readEntries() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Array.isArray(saved) && saved.length === 12) return saved;
+      } catch (_) {
+        // If storage is unavailable or invalid, start with the example row.
+      }
+      return initialEntries();
+    }
+
+    function numericValue(value) {
+      if (value === "" || value == null) return 0;
+      const number = Number(String(value).replace(",", "."));
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function displayMoney(value) {
+      return value == null ? "" : currency.format(value);
+    }
+
+    function makeInput(type, field, value = "", className = "") {
+      const input = document.createElement("input");
+      input.type = type;
+      input.dataset.field = field;
+      input.className = className;
+      input.value = value ?? "";
+      if (type === "number") {
+        input.min = "0";
+        input.step = "0.01";
+        input.inputMode = "decimal";
+      }
+      return input;
+    }
+
+    function createRow(entry, index) {
+      const row = document.createElement("tr");
+      row.dataset.index = index;
+      row.innerHTML = `<td class="month">${months[index]}</td>`;
+
+      const statusCell = row.insertCell();
+      const status = document.createElement("select");
+      status.dataset.field = "worked";
+      status.className = "status";
+      status.innerHTML = '<option value="">Selecione</option><option value="SIM">SIM</option><option value="NÃO">NÃO</option>';
+      status.value = entry.worked ?? "";
+      statusCell.append(status);
+
+      const dailyCell = row.insertCell();
+      dailyCell.append(makeInput("text", "daily", entry.daily, "daily"));
+
+      entry.weeks.forEach((value, weekIndex) => {
+        const cell = row.insertCell();
+        cell.append(makeInput("number", `week${weekIndex + 1}`, value, "week"));
+      });
+
+      for (const field of ["gain", "tithe", "internet"]) {
+        const cell = row.insertCell();
+        cell.className = "calculated";
+        cell.dataset.output = field;
+      }
+
+      for (const field of ["haircut", "recharge"]) {
+        const cell = row.insertCell();
+        cell.append(makeInput("number", field, entry[field], "week"));
+      }
+
+      for (const field of ["expenses", "leftover"]) {
+        const cell = row.insertCell();
+        cell.className = "calculated";
+        cell.dataset.output = field;
+      }
+
+      return row;
+    }
+
+    const tbody = document.getElementById("month-rows");
+    const entries = readEntries();
+    entries.forEach((entry, index) => tbody.append(createRow(entry, index)));
+
+    function collectEntry(row) {
+      return {
+        month: months[Number(row.dataset.index)],
+        worked: row.querySelector('[data-field="worked"]').value,
+        daily: row.querySelector('[data-field="daily"]').value,
+        weeks: [1, 2, 3, 4].map((n) => row.querySelector(`[data-field="week${n}"]`).value),
+        haircut: row.querySelector('[data-field="haircut"]').value,
+        recharge: row.querySelector('[data-field="recharge"]').value
+      };
+    }
+
+    function calculateRow(row) {
+      const entry = collectEntry(row);
+      const isEntered = entry.worked !== "";
+      const gain = isEntered ? entry.weeks.reduce((sum, value) => sum + numericValue(value), 0) : null;
+      const tithe = gain == null ? null : gain * 0.10;
+      const internet = isEntered ? 40 : null;
+      const haircut = isEntered ? numericValue(entry.haircut) : null;
+      const recharge = isEntered ? numericValue(entry.recharge) : null;
+      const expenses = isEntered ? tithe + internet + haircut + recharge : null;
+      const leftover = gain == null ? null : gain - expenses;
+
+      const values = { gain, tithe, internet, expenses, leftover };
+      for (const [field, value] of Object.entries(values)) {
+        const cell = row.querySelector(`[data-output="${field}"]`);
+        cell.textContent = displayMoney(value);
+        cell.classList.toggle("negative", field === "leftover" && value != null && value < 0);
+      }
+
+      return { ...entry, gain, tithe, internet, haircut, recharge, expenses, leftover };
+    }
+
+    function updateTotals(calculatedRows) {
+      const activeRows = calculatedRows.filter((row) => row.worked !== "");
+      const totals = {
+        gain: "gain",
+        tithe: "tithe",
+        internet: "internet",
+        haircut: "haircut",
+        recharge: "recharge",
+        expenses: "expenses",
+        leftover: "leftover"
+      };
+      for (const [totalField, rowField] of Object.entries(totals)) {
+        const total = activeRows.reduce((sum, row) => sum + (row[rowField] ?? 0), 0);
+        const cell = document.querySelector(`[data-total="${totalField}"]`);
+        cell.textContent = displayMoney(total);
+        cell.classList.toggle("negative", totalField === "leftover" && total < 0);
+      }
+    }
+
+    function recalculate() {
+      const calculatedRows = [...tbody.querySelectorAll("tr")].map(calculateRow);
+      updateTotals(calculatedRows);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(calculatedRows.map((row) => ({
+          month: row.month,
+          worked: row.worked,
+          daily: row.daily,
+          weeks: row.weeks,
+          haircut: row.haircut === "" ? "" : String(row.haircut),
+          recharge: row.recharge === "" ? "" : String(row.recharge)
+        }))));
+      } catch (_) {
+        // The calculator still works if browser storage is disabled.
+      }
+    }
+
+    tbody.addEventListener("input", recalculate);
+    tbody.addEventListener("change", recalculate);
+    recalculate();
+
+    let installPrompt = null;
+    const installButton = document.getElementById("install-button");
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch((error) => {
+        console.warn("Não foi possível ativar o modo offline:", error);
+      });
+    }
+  </script>
+</body>
+</html>
