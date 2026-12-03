@@ -186,7 +186,7 @@
     <section class="help" aria-label="Como usar">
       <span><strong>Ganho Total:</strong> soma das Semanas 1–4.</span>
       <span><strong>Dízimo:</strong> 10% do ganho mensal.</span>
-      <span><strong>Internet:</strong> R$ 40 quando o mês estiver marcado.</span>
+      <span><strong>Internet:</strong> começa em R$ 40 nos meses marcados; você pode editar o valor.</span>
       <span>Preencha corte e recarga nos meses em que pagar.</span>
     </section>
 
@@ -311,13 +311,13 @@
         cell.append(makeInput("number", `week${weekIndex + 1}`, value, "week"));
       });
 
-      for (const field of ["gain", "tithe", "internet"]) {
+      for (const field of ["gain", "tithe"]) {
         const cell = row.insertCell();
         cell.className = "calculated";
         cell.dataset.output = field;
       }
 
-      for (const field of ["haircut", "recharge"]) {
+      const internetCell = row.insertCell(); internetCell.append(makeInput("number", "internet", entry.internet ?? (entry.worked ? "40" : ""), "week")); for (const field of ["haircut", "recharge"]) {
         const cell = row.insertCell();
         cell.append(makeInput("number", field, entry[field], "week"));
       }
@@ -341,7 +341,7 @@
         worked: row.querySelector('[data-field="worked"]').value,
         daily: row.querySelector('[data-field="daily"]').value,
         weeks: [1, 2, 3, 4].map((n) => row.querySelector(`[data-field="week${n}"]`).value),
-        haircut: row.querySelector('[data-field="haircut"]').value,
+        internet: row.querySelector('[data-field="internet"]').value, haircut: row.querySelector('[data-field="haircut"]').value,
         recharge: row.querySelector('[data-field="recharge"]').value
       };
     }
@@ -351,7 +351,7 @@
       const isEntered = entry.worked !== "";
       const gain = isEntered ? entry.weeks.reduce((sum, value) => sum + numericValue(value), 0) : null;
       const tithe = gain == null ? null : gain * 0.10;
-      const internet = isEntered ? 40 : null;
+      const internet = isEntered ? numericValue(entry.internet) : null;
       const haircut = isEntered ? numericValue(entry.haircut) : null;
       const recharge = isEntered ? numericValue(entry.recharge) : null;
       const expenses = isEntered ? tithe + internet + haircut + recharge : null;
@@ -395,7 +395,7 @@
           worked: row.worked,
           daily: row.daily,
           weeks: row.weeks,
-          haircut: row.haircut === "" ? "" : String(row.haircut),
+          internet: row.internet === "" ? "" : String(row.internet), haircut: row.haircut === "" ? "" : String(row.haircut),
           recharge: row.recharge === "" ? "" : String(row.recharge)
         }))));
       } catch (_) {
@@ -404,7 +404,7 @@
     }
 
     tbody.addEventListener("input", recalculate);
-    tbody.addEventListener("change", recalculate);
+    tbody.addEventListener("change", (event) => { if (event.target.matches('[data-field="worked"]') && event.target.value) { const internet = event.target.closest("tr").querySelector('[data-field="internet"]'); if (internet.value === "") internet.value = "40"; } recalculate(); });
     recalculate();
 
     let installPrompt = null;
