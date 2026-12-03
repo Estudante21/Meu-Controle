@@ -357,7 +357,7 @@
       const expenses = isEntered ? tithe + internet + haircut + recharge : null;
       const leftover = gain == null ? null : gain - expenses;
 
-      const values = { gain, tithe, internet, expenses, leftover };
+      const values = { gain, tithe, expenses, leftover };
       for (const [field, value] of Object.entries(values)) {
         const cell = row.querySelector(`[data-output="${field}"]`);
         cell.textContent = displayMoney(value);
