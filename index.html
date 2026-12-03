@@ -141,10 +141,10 @@
       font: inherit;
     }
 
-    input[type="number"] { text-align: right; }
+    .money-input { text-align: right; }
     input:focus, select:focus { outline: 2px solid #7aa4d0; outline-offset: 1px; }
     .daily { min-width: 150px; }
-    .week { min-width: 96px; }
+    .week { min-width: 110px; }
     .status { min-width: 105px; }
     .calculated { font-variant-numeric: tabular-nums; }
     .negative { color: var(--negative); font-weight: 700; }
@@ -268,24 +268,24 @@
 
     function numericValue(value) {
       if (value === "" || value == null) return 0;
-      const number = Number(String(value).replace(",", "."));
+      const raw = String(value).trim().replace(/[^\d,.-]/g, ""); const normalized = raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw; const number = Number(normalized);
       return Number.isFinite(number) ? number : 0;
     }
 
-    function displayMoney(value) {
+    function isMoneyText(value) { return /^\s*(?:R\$\s*)?-?[\d.]+(?:,\d{0,2})?\s*$/.test(String(value)); } function editableMoney(value) { return numericValue(value).toLocaleString("pt-BR", { useGrouping: false, maximumFractionDigits: 2 }); } function formatMoneyInput(input) { if (input.value.trim() !== "" && isMoneyText(input.value)) input.value = currency.format(numericValue(input.value)); } function displayMoney(value) {
       return value == null ? "" : currency.format(value);
     }
 
     function makeInput(type, field, value = "", className = "") {
       const input = document.createElement("input");
-      input.type = type;
+      const isMoney = type === "number" || field === "daily"; input.type = type === "number" ? "text" : type;
       input.dataset.field = field;
-      input.className = className;
+      input.className = className; if (isMoney) input.classList.add("money-input");
       input.value = value ?? "";
-      if (type === "number") {
+      if (isMoney) {
         input.min = "0";
         input.step = "0.01";
-        input.inputMode = "decimal";
+        input.inputMode = "decimal"; input.addEventListener("focus", () => { if (isMoneyText(input.value)) input.value = editableMoney(input.value); }); input.addEventListener("blur", () => formatMoneyInput(input)); formatMoneyInput(input);
       }
       return input;
     }
@@ -394,7 +394,7 @@
           month: row.month,
           worked: row.worked,
           daily: row.daily,
-          weeks: row.weeks,
+          weeks: row.weeks.map((value) => value === "" ? "" : String(numericValue(value))),
           internet: row.internet === "" ? "" : String(row.internet), haircut: row.haircut === "" ? "" : String(row.haircut),
           recharge: row.recharge === "" ? "" : String(row.recharge)
         }))));
