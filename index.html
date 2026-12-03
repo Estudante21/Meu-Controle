@@ -395,8 +395,8 @@
           worked: row.worked,
           daily: row.daily,
           weeks: row.weeks.map((value) => value === "" ? "" : String(numericValue(value))),
-          internet: row.internet === "" ? "" : String(row.internet), haircut: row.haircut === "" ? "" : String(row.haircut),
-          recharge: row.recharge === "" ? "" : String(row.recharge)
+          internet: row.internet == null || row.internet === "" ? "" : String(row.internet), haircut: row.haircut == null || row.haircut === "" ? "" : String(row.haircut),
+          recharge: row.recharge == null || row.recharge === "" ? "" : String(row.recharge)
         }))));
       } catch (_) {
         // The calculator still works if browser storage is disabled.
