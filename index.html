@@ -256,7 +256,7 @@
       return months.map(emptyEntry);
     }
 
-    function readEntries() {
+    function cleanStoredValue(value) { return value == null || (typeof value === "string" && value.trim().toLowerCase() === "null") ? "" : value; } function readEntries() {
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey));
         if (Array.isArray(saved) && saved.length === 12) return saved;
@@ -281,7 +281,7 @@
       const isMoney = type === "number" || field === "daily"; input.type = type === "number" ? "text" : type;
       input.dataset.field = field;
       input.className = className; if (isMoney) input.classList.add("money-input");
-      input.value = value ?? "";
+      input.value = cleanStoredValue(value);
       if (isMoney) {
         input.min = "0";
         input.step = "0.01";
